@@ -1,0 +1,179 @@
+{
+  "info": {
+    "_postman_id": "cloud-vendor-api",
+    "name": "Cloud Vendor API",
+    "description": "REST API test collection for Cloud Vendor management system",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "List All Vendors",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response contains paged results\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('content');",
+              "    pm.expect(jsonData).to.have.property('page');",
+              "    pm.expect(jsonData).to.have.property('size');",
+              "    pm.expect(jsonData).to.have.property('totalElements');",
+              "    pm.expect(jsonData).to.have.property('totalPages');",
+              "});",
+              "if (pm.response.json().content.length > 0) {",
+              "    pm.collectionVariables.set('vendorId', pm.response.json().content[0].vendorId);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/v1/vendors",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8081",
+          "path": ["v1", "vendors"]
+        }
+      }
+    },
+    {
+      "name": "Get Vendor by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response contains vendor details\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('vendorId');",
+              "    pm.expect(jsonData).to.have.property('vendorName');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/v1/vendors/v1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8081",
+          "path": ["v1", "vendors", "v1"]
+        }
+      }
+    },
+    {
+      "name": "Create New Vendor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response contains created vendor\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('vendorId');",
+              "    pm.expect(jsonData.vendorName).to.equal('Test Vendor');",
+              "});",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set('createdVendorId', jsonData.vendorId);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vendorName\": \"Test Vendor\", \"vendorAddress\": \"Test Address\", \"vendorContact\": \"1234567890\", \"email\": \"test@example.com\", \"status\": \"ACTIVE\", \"role\": \"SELLER\"}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/v1/vendors",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8081",
+          "path": ["v1", "vendors"]
+        }
+      }
+    },
+    {
+      "name": "Update Vendor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Vendor was updated\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.vendorName).to.equal('Updated Vendor');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"vendorName\": \"Updated Vendor\", \"vendorAddress\": \"Updated Address\", \"vendorContact\": \"9876543210\", \"email\": \"updated@example.com\", \"status\": \"ACTIVE\", \"role\": \"SELLER\"}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/v1/vendors/{{createdVendorId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8081",
+          "path": ["v1", "vendors", "{{createdVendorId}}"]
+        }
+      }
+    },
+    {
+      "name": "Delete Vendor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204 No Content\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/v1/vendors/{{createdVendorId}}",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8081",
+          "path": ["v1", "vendors", "{{createdVendorId}}"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {"key": "vendorId", "value": "", "type": "string"},
+    {"key": "createdVendorId", "value": "", "type": "string"}
+  ]
+}
